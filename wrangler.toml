@@ -1,0 +1,15 @@
+name = "minidot-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-17"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "minidot-memory"
+database_id = "de22ccac-a1a5-47cb-bab4-623bd16b7937"
+
+[[queues.producers]]
+binding = "JOBS"
+queue = "minidot-jobs"
+
+[observability]
+enabled = true
