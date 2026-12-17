@@ -83,6 +83,13 @@ export default {
   async fetch(request:Request,env:Env):Promise<Response>{
     const url=new URL(request.url);
     if(request.method==="GET"&&url.pathname==="/health")return json({ok:true,service:"MiniDot Developer",githubConfigured:!!env.GITHUB_TOKEN&&!!env.GITHUB_REPO,codeExecution:"disabled-safe-by-default"});
+    if(request.method==="POST"&&url.pathname==="/setup"){
+      if(request.headers.get("authorization")!=="Bearer "+env.TELEGRAM_WEBHOOK_SECRET)return json({error:"unauthorized"},401);
+      try {
+        const r=await tg(env,"setWebhook",{url:url.origin+"/telegram",secret_token:env.TELEGRAM_WEBHOOK_SECRET,allowed_updates:["message"]});
+        return json({ok:true,webhook:r.result});
+      } catch(e) { return json({ok:false,error:e instanceof Error?e.message:"Telegram setup failed"},502); }
+    }
     if(request.method==="POST"&&url.pathname==="/telegram"){
       if(request.headers.get("X-Telegram-Bot-Api-Secret-Token")!==env.TELEGRAM_WEBHOOK_SECRET)return json({error:"unauthorized"},401);
       await handleUpdate(await request.json(),env);return new Response("ok");
